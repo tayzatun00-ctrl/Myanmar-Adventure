@@ -1,0 +1,39 @@
+
+name: Build Myanmar Adventure APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -q *.zip -d project
+          echo "PROJECT_DIR=$(find project -name settings.gradle -printf '%h\n' | head -n 1)" >> $GITHUB_ENV
+
+      - uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.9'
+          build-root-directory: ${{ env.PROJECT_DIR }}
+          arguments: assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Myanmar-Adventure-APK
+          path: project/**/app/build/outputs/apk/debug/*.apk
